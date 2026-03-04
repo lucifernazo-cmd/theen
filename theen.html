@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theen · Intelligent Retail Ecosystem · Trinex</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080d18; --card:#0f1623; --card2:#111d30;
+    --border:#1a2540; --accent:#38bdf8; --accent2:#0ea5e9;
+    --green:#34d399; --yellow:#fbbf24; --purple:#a78bfa; --red:#f87171;
+    --text:#f0f4f8; --muted:#64748b; --soft:#94a3b8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);overflow:hidden;height:100vh;width:100vw;}
+
+  .slides{width:100%;height:100vh;position:relative;}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:4.5vw 5.5vw;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;transform:translateY(18px);overflow:hidden;}
+  .slide.active{opacity:1;pointer-events:all;transform:translateY(0);}
+  .slide.out{opacity:0;transform:translateY(-18px);transition:opacity .35s ease,transform .35s ease;}
+
+  .nav{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:1.3rem;z-index:100;}
+  .nav button{background:var(--card);border:1px solid var(--border);color:var(--soft);padding:.45rem 1.2rem;border-radius:99px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;transition:all .2s;}
+  .nav button:hover{border-color:var(--accent);color:var(--accent);}
+  .nav button:disabled{opacity:.18;cursor:default;}
+  .dots{display:flex;gap:.45rem;align-items:center;}
+  .dot{width:5px;height:5px;border-radius:99px;background:var(--border);cursor:pointer;transition:all .3s;}
+  .dot.active{background:var(--accent);width:18px;}
+  .slide-num{position:fixed;top:1.8rem;right:2.2rem;font-size:.7rem;color:var(--muted);letter-spacing:.1em;font-family:'Syne',sans-serif;}
+  .team-badge{position:fixed;top:1.6rem;left:2.2rem;display:flex;align-items:center;gap:.45rem;font-family:'Syne',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.1em;color:var(--accent);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);padding:.3rem .85rem;border-radius:99px;}
+  .team-badge span{color:var(--muted);font-weight:400;}
+  .orb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.15) 0%,transparent 70%);pointer-events:none;}
+
+  .sec-label{font-family:'Syne',sans-serif;font-size:.65rem;letter-spacing:.18em;color:var(--accent);margin-bottom:.65rem;font-weight:600;}
+  .sec-title{font-family:'Syne',sans-serif;font-size:clamp(1.7rem,3.6vw,2.9rem);font-weight:700;line-height:1.05;letter-spacing:-.025em;margin-bottom:2rem;}
+  .badge{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);color:var(--accent);font-size:.68rem;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.08em;padding:.22rem .65rem;border-radius:99px;}
+  .badge.green{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.25);color:var(--green);}
+  .badge.yellow{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.25);color:var(--yellow);}
+  .badge.purple{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.25);color:var(--purple);}
+  .badge.red{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.25);color:var(--red);}
+
+  
+  #s1{justify-content:flex-end;padding-bottom:9vh;}
+  #s1 .orb1{width:52vw;height:52vw;top:-16vw;right:-10vw;}
+  #s1 .orb2{width:20vw;height:20vw;bottom:10vh;left:-5vw;background:radial-gradient(circle,rgba(14,165,233,.1) 0%,transparent 70%);}
+  .cover-eyebrow{font-family:'Syne',sans-serif;font-size:.65rem;letter-spacing:.18em;color:var(--muted);margin-bottom:1rem;}
+  .cover-title{font-family:'Syne',sans-serif;font-size:clamp(3rem,7vw,6rem);font-weight:800;line-height:.93;letter-spacing:-.03em;margin-bottom:1.3rem;}
+  .cover-title .hi{color:var(--accent);}
+  .cover-sub{font-size:.97rem;color:var(--soft);font-weight:300;max-width:480px;line-height:1.65;}
+  .cover-meta{margin-top:2rem;display:flex;align-items:center;gap:1.3rem;}
+  .cover-line{width:2.2rem;height:2px;background:var(--accent);border-radius:2px;}
+  .cover-info{font-family:'Syne',sans-serif;font-size:.75rem;color:var(--muted);letter-spacing:.07em;}
+  .cover-info strong{color:var(--accent);}
+  .cover-members{margin-top:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap;}
+  .cover-member{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.15);border-radius:99px;padding:.28rem .85rem;font-size:.75rem;color:var(--soft);font-family:'Syne',sans-serif;}
+
+  
+  .problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+  .prob-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.3rem;position:relative;overflow:hidden;}
+  .prob-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0;}
+  .prob-card.p1::after{background:linear-gradient(90deg,#f87171,#fb923c);}
+  .prob-card.p2::after{background:linear-gradient(90deg,#fbbf24,#a3e635);}
+  .prob-card.p3::after{background:linear-gradient(90deg,#a78bfa,#38bdf8);}
+  .prob-card .icon{font-size:1.8rem;margin-bottom:.9rem;}
+  .prob-card h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.5rem;}
+  .prob-card p{font-size:.84rem;color:var(--soft);line-height:1.6;margin-bottom:.9rem;}
+  .prob-stat{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--accent);}
+  .prob-stat-label{font-size:.72rem;color:var(--muted);margin-top:.1rem;}
+
+
+  .sol-header{background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.18);border-radius:14px;padding:1.2rem 1.6rem;margin-bottom:1.4rem;display:flex;align-items:center;justify-content:space-between;}
+  .sol-header h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--accent);}
+  .sol-header p{font-size:.84rem;color:var(--soft);margin-top:.2rem;}
+  .badge-row{display:flex;gap:.5rem;flex-wrap:wrap;}
+  .sol-pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;}
+  .pillar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1rem;border-top:2px solid var(--accent);transition:transform .2s;}
+  .pillar:hover{transform:translateY(-3px);}
+  .pillar .p-icon{font-size:1.4rem;margin-bottom:.7rem;}
+  .pillar h4{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:.4rem;}
+  .pillar p{font-size:.8rem;color:var(--soft);line-height:1.55;}
+  .pillar.c2{border-top-color:var(--green);}
+  .pillar.c3{border-top-color:var(--yellow);}
+  .pillar.c4{border-top-color:var(--purple);}
+
+  .arch-wrap{display:flex;flex-direction:column;gap:.7rem;}
+  .arch-layer{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.95rem 1.4rem;display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:1.5rem;}
+  .arch-layer.active-layer{border-color:rgba(56,189,248,.3);background:var(--card2);}
+  .arch-label{font-size:.63rem;letter-spacing:.14em;color:var(--muted);font-family:'Syne',sans-serif;}
+  .arch-items{display:flex;gap:.6rem;flex-wrap:wrap;}
+  .arch-chip{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.15);color:var(--soft);font-size:.78rem;padding:.2rem .65rem;border-radius:6px;font-family:'Syne',sans-serif;}
+  .arch-chip.g{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.2);color:var(--green);}
+  .arch-chip.y{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.2);color:var(--yellow);}
+  .arch-chip.p{background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.2);color:var(--purple);}
+  .arch-note{font-size:.78rem;color:var(--muted);text-align:right;max-width:180px;}
+
+ 
+  .journey-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem;align-items:start;}
+  .jstep{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1rem;}
+  .jstep-num{display:inline-flex;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--accent);color:var(--bg);font-family:'Syne',sans-serif;font-weight:800;font-size:.75rem;margin-bottom:.9rem;}
+  .jstep h3{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:.45rem;}
+  .jstep p{font-size:.78rem;color:var(--soft);line-height:1.55;}
+  .jstep .jtag{margin-top:.7rem;}
+  .jarrow{display:flex;align-items:center;justify-content:center;padding-top:3.5rem;color:var(--accent);font-size:1rem;opacity:.4;}
+
+  
+  .tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .tech-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.3rem;border-left:3px solid var(--accent);}
+  .tech-card.g{border-left-color:var(--green);}
+  .tech-card.y{border-left-color:var(--yellow);}
+  .tech-card.p{border-left-color:var(--purple);}
+  .tech-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem;}
+  .tech-layer{font-size:.62rem;letter-spacing:.13em;color:var(--muted);font-family:'Syne',sans-serif;}
+  .tech-name{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;margin-bottom:.3rem;}
+  .tech-desc{font-size:.82rem;color:var(--soft);line-height:1.55;}
+  .tech-chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.7rem;}
+  .tech-chip{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);font-size:.68rem;padding:.18rem .55rem;border-radius:5px;font-family:'Syne',sans-serif;}
+
+ 
+  .comp-table{width:100%;border-collapse:separate;border-spacing:0;}
+  .comp-table th{font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.1em;color:var(--muted);padding:.7rem 1rem;text-align:left;border-bottom:1px solid var(--border);}
+  .comp-table th:first-child{width:28%;}
+  .comp-table td{padding:.75rem 1rem;font-size:.85rem;color:var(--soft);border-bottom:1px solid rgba(26,37,64,.5);vertical-align:middle;}
+  .comp-table tr.theen-row td{color:var(--text);background:rgba(56,189,248,.06);}
+  .comp-table tr.theen-row td:first-child{font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);}
+  .comp-table td:first-child{font-family:'Syne',sans-serif;font-weight:600;color:var(--text);}
+  .check{color:var(--green);font-size:1rem;}
+  .cross{color:var(--red);font-size:1rem;}
+  .partial{color:var(--yellow);font-size:1rem;}
+  .comp-note{margin-top:1.2rem;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.5rem;}
+  .comp-note::before{content:'✦';color:var(--accent);}
+
+  
+  .rev-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:1.8rem;}
+  .rev-tiers{display:flex;flex-direction:column;gap:.8rem;}
+  .rev-tier{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.4rem;display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:1.2rem;}
+  .rev-tier.highlight{border-color:rgba(56,189,248,.35);background:var(--card2);}
+  .tier-name{font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.08em;}
+  .tier-desc{font-size:.82rem;color:var(--soft);line-height:1.5;}
+  .tier-price{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;color:var(--accent);text-align:right;white-space:nowrap;}
+  .rev-right{display:flex;flex-direction:column;gap:.8rem;}
+  .rev-point{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;}
+  .rev-point h4{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+  .rev-point p{font-size:.8rem;color:var(--soft);line-height:1.5;}
+  .rev-point .rp-icon{font-size:1.2rem;margin-bottom:.5rem;}
+
+  
+  .market-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:1.8rem;}
+  .market-stats{display:flex;flex-direction:column;gap:.8rem;}
+  .mstat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.4rem;display:flex;align-items:center;gap:1.2rem;}
+  .mstat-val{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--accent);line-height:1;min-width:80px;}
+  .mstat-val.g{color:var(--green);}
+  .mstat-val.y{color:var(--yellow);}
+  .mstat-label{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;}
+  .mstat-sub{font-size:.78rem;color:var(--muted);margin-top:.15rem;}
+  .market-right{display:flex;flex-direction:column;gap:.8rem;}
+  .mpoint{display:flex;gap:.8rem;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;}
+  .mpoint-icon{font-size:1.3rem;flex-shrink:0;}
+  .mpoint h4{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:.25rem;}
+  .mpoint p{font-size:.8rem;color:var(--soft);line-height:1.5;}
+
+  
+  .roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+  .rphase{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.3rem;position:relative;overflow:hidden;}
+  .rphase::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .rphase.ph1::before{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+  .rphase.ph2::before{background:linear-gradient(90deg,var(--green),var(--accent));}
+  .rphase.ph3::before{background:linear-gradient(90deg,var(--purple),var(--green));}
+  .rphase-tag{font-size:.63rem;letter-spacing:.15em;font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);margin-bottom:.6rem;}
+  .rphase.ph2 .rphase-tag{color:var(--green);}
+  .rphase.ph3 .rphase-tag{color:var(--purple);}
+  .rphase h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.7rem;}
+  .rphase ul{list-style:none;display:flex;flex-direction:column;gap:.45rem;}
+  .rphase ul li{font-size:.82rem;color:var(--soft);display:flex;gap:.5rem;align-items:flex-start;}
+  .rphase ul li::before{content:'›';color:var(--accent);flex-shrink:0;font-weight:700;}
+  .rphase.ph2 ul li::before{color:var(--green);}
+  .rphase.ph3 ul li::before{color:var(--purple);}
+  .rphase-status{margin-top:1rem;display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;font-family:'Syne',sans-serif;}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .ph2 .status-dot{background:var(--yellow);}
+  .ph3 .status-dot{background:var(--muted);}
+
+  
+  #s11{justify-content:center;}
+  #s11 .orb1{width:48vw;height:48vw;right:-8vw;top:50%;transform:translateY(-50%);}
+  .closing-text{font-family:'Syne',sans-serif;font-size:clamp(2rem,4.8vw,4.2rem);font-weight:800;line-height:1.05;letter-spacing:-.03em;}
+  .closing-text .l1{color:var(--muted);}
+  .closing-text .l2{color:var(--text);}
+  .closing-text .l3{color:var(--accent);}
+  .closing-footer{margin-top:2.5rem;display:flex;align-items:center;gap:1rem;font-size:.8rem;color:var(--muted);}
+  .closing-footer::before{content:'';display:block;width:2rem;height:2px;background:var(--accent);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div class="team-badge">TRINEX <span>· 2026</span></div>
+<div class="slide-num" id="slideNum">01 / 11</div>
+
+<div class="slides">
+
+
+<div class="slide active" id="s1">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="cover-eyebrow">HACKATHON 2026 · TEAM TRINEX</div>
+  <div class="cover-title"><span class="hi">Theen</span><br><span style="font-size:clamp(1.4rem,3vw,2.6rem);color:var(--soft);font-weight:600;letter-spacing:-.01em">Intelligent Retail Ecosystem</span></div>
+  <div class="cover-sub">ระบบ AI ที่เข้าใจ "ถิ่น" — ความต้องการของลูกค้าแต่ละคน ในแต่ละพื้นที่ แบบ real-time สำหรับ retail ไทยทั้งประเทศ</div>
+  <div class="cover-meta">
+    <div class="cover-line"></div>
+    <div class="cover-info"><strong>Trinex</strong> · 3 Members · Hackathon 2026</div>
+  </div>
+  <div class="cover-members">
+    <div class="cover-member">Palida Khosabordee</div>
+    <div class="cover-member">Nicha Holmes</div>
+    <div class="cover-member">Siwaphon Pratanasuntisupa</div>
+  </div>
+</div>
+
+
+<div class="slide" id="s2">
+  <div class="sec-label">01 / PROBLEM STATEMENT</div>
+  <div class="sec-title">Retail ไทยเจ็บปวดตรงไหน?</div>
+  <div class="problem-grid">
+    <div class="prob-card p1">
+      <div class="icon">📦</div>
+      <h3>Stock Mismatch</h3>
+      <p>ระบบสต็อกยังใช้ค่าเฉลี่ยระดับประเทศ ไม่สะท้อนความต้องการรายพื้นที่ ทำให้ขาด/เกินสต็อกต่อเนื่อง</p>
+      <div class="prob-stat">$1.73T</div>
+      <div class="prob-stat-label">USD สูญเสียจาก inventory distortion ทั่วโลกปี 2025 · IHL Group 2025</div>
+    </div>
+    <div class="prob-card p2">
+      <div class="icon">🌏</div>
+      <h3>Hyper-local Blind Spot</h3>
+      <p>ร้านในเชียงใหม่ ภูเก็ต และกรุงเทพฯ มีพฤติกรรมลูกค้าต่างกันมาก แต่ได้ assortment เดียวกัน</p>
+      <div class="prob-stat">58%</div>
+      <div class="prob-stat-label">ของ retailers มี inventory accuracy ต่ำกว่า 80% · Fluent Commerce via Opensend 2024</div>
+    </div>
+    <div class="prob-card p3">
+      <div class="icon">🛒</div>
+      <h3>Zero Personalization</h3>
+      <p>ลูกค้าทุกคนเจอหน้าร้านเดิม โปรโมชั่นเดิม ไม่มี AI ช่วย curate experience เฉพาะบุคคล</p>
+      <div class="prob-stat">73%</div>
+      <div class="prob-stat-label">ของ retailers มองว่า inaccurate forecasting เป็นปัญหาต่อเนื่อง · Wakefield Research / Retail Dive</div>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s3">
+  <div class="sec-label">02 / OUR SOLUTION</div>
+  <div class="sec-title">Theen — Intelligent Retail Ecosystem</div>
+  <div class="sol-header">
+    <div>
+      <h3>AI Central Platform</h3>
+      <p>เชื่อมต่อ IoT · Demand Forecasting · Customer Intelligence · Retailer Dashboard ไว้ใน ecosystem เดียว</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">REAL-TIME</span>
+      <span class="badge green">HYPER-LOCAL</span>
+      <span class="badge yellow">PERSONALIZED</span>
+    </div>
+  </div>
+  <div class="sol-pillars">
+    <div class="pillar">
+      <div class="p-icon">📡</div>
+      <h4>IoT Shelf Sensor</h4>
+      <p>ตรวจสต็อก real-time ทุก SKU ทุกสาขา ส่งข้อมูลทุก 5 นาที</p>
+    </div>
+    <div class="pillar c2">
+      <div class="p-icon">🌤️</div>
+      <h4>Context Engine</h4>
+      <p>Weather API + Event Calendar + Local Trend รวมเป็น demand signal</p>
+    </div>
+    <div class="pillar c3">
+      <div class="p-icon">🤖</div>
+      <h4>AI Recommender</h4>
+      <p>Collaborative filtering + content-based สร้าง personal profile ต่อลูกค้า</p>
+    </div>
+    <div class="pillar c4">
+      <div class="p-icon">📊</div>
+      <h4>Retailer Dashboard</h4>
+      <p>Forecast สต็อก 7 วัน alert อัตโนมัติ และ promo suggestion รายสาขา</p>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s4">
+  <div class="sec-label">03 / SYSTEM ARCHITECTURE</div>
+  <div class="sec-title">Technical Layers</div>
+  <div class="arch-wrap">
+    <div class="arch-layer">
+      <div class="arch-label">DATA SOURCES</div>
+      <div class="arch-items">
+        <span class="arch-chip">IoT Shelf Sensors</span>
+        <span class="arch-chip">POS Transactions</span>
+        <span class="arch-chip">Weather API</span>
+        <span class="arch-chip">Event Calendar</span>
+        <span class="arch-chip">Customer QR Scan</span>
+      </div>
+      <div class="arch-note">Input layer — raw signals จากร้านค้า</div>
+    </div>
+    <div class="arch-layer active-layer">
+      <div class="arch-label">AI / ML CORE</div>
+      <div class="arch-items">
+        <span class="arch-chip g">Prophet (Forecast)</span>
+        <span class="arch-chip g">Collaborative Filter</span>
+        <span class="arch-chip g">Context Fusion Model</span>
+        <span class="arch-chip g">Anomaly Detection</span>
+      </div>
+      <div class="arch-note">Brain ของระบบ — predict & recommend</div>
+    </div>
+    <div class="arch-layer">
+      <div class="arch-label">BACKEND / API</div>
+      <div class="arch-items">
+        <span class="arch-chip y">Firebase Cloud Functions</span>
+        <span class="arch-chip y">AWS IoT Core</span>
+        <span class="arch-chip y">REST API</span>
+        <span class="arch-chip y">WebSocket</span>
+      </div>
+      <div class="arch-note">Real-time data pipeline & serving</div>
+    </div>
+    <div class="arch-layer">
+      <div class="arch-label">FRONTEND</div>
+      <div class="arch-items">
+        <span class="arch-chip p">Flutter App (Customer)</span>
+        <span class="arch-chip p">Web Dashboard (Retailer)</span>
+        <span class="arch-chip p">QR Integration</span>
+      </div>
+      <div class="arch-note">Interface สำหรับลูกค้าและ retailer</div>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s5">
+  <div class="sec-label">04 / USER JOURNEY</div>
+  <div class="sec-title">ประสบการณ์ใน 5 ขั้นตอน</div>
+  <div class="journey-steps">
+    <div class="jstep">
+      <div class="jstep-num">01</div>
+      <h3>Enter Store</h3>
+      <p>ลูกค้าเข้าร้าน สแกน QR ที่ประตู ระบบ identify ทันทีจาก profile</p>
+      <div class="jtag"><span class="badge">2 วินาที</span></div>
+    </div>
+    <div class="jarrow">→</div>
+    <div class="jstep">
+      <div class="jstep-num">02</div>
+      <h3>Context Read</h3>
+      <p>AI ดึง weather วันนี้ + event ในพื้นที่ + สต็อกจริงของสาขานี้</p>
+      <div class="jtag"><span class="badge green">Real-time</span></div>
+    </div>
+    <div class="jarrow">→</div>
+    <div class="jstep">
+      <div class="jstep-num">03</div>
+      <h3>AI Recommends</h3>
+      <p>แสดง top 5 สินค้า personalized บน app พร้อม aisle location</p>
+      <div class="jtag"><span class="badge yellow">Personalized</span></div>
+    </div>
+    <div class="jarrow">→</div>
+    <div class="jstep">
+      <div class="jstep-num">04</div>
+      <h3>Purchase + Feedback</h3>
+      <p>ลูกค้าซื้อ ระบบ log implicit feedback ปรับ model ทันที</p>
+      <div class="jtag"><span class="badge purple">Self-learning</span></div>
+    </div>
+    <div class="jarrow">→</div>
+    <div class="jstep">
+      <div class="jstep-num">05</div>
+      <h3>Store Gets Alert</h3>
+      <p>Dashboard แจ้ง retailer: restock ล่วงหน้า + promo suggestion รายวัน</p>
+      <div class="jtag"><span class="badge">Proactive</span></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s6">
+  <div class="sec-label">05 / TECH STACK</div>
+  <div class="sec-title">Stack ที่ทำได้จริงใน Hackathon</div>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-header"><div class="tech-layer">FRONTEND</div><span class="badge">Cross-platform</span></div>
+      <div class="tech-name">Flutter 3.x</div>
+      <div class="tech-desc">Customer app + QR scanner + real-time recommendation feed ทำงานได้ทั้ง iOS และ Android ด้วย codebase เดียว</div>
+      <div class="tech-chips"><span class="tech-chip">Dart</span><span class="tech-chip">Provider</span><span class="tech-chip">QR Plugin</span><span class="tech-chip">Firebase SDK</span></div>
+    </div>
+    <div class="tech-card g">
+      <div class="tech-header"><div class="tech-layer">BACKEND</div><span class="badge green">Serverless</span></div>
+      <div class="tech-name">Firebase</div>
+      <div class="tech-desc">Realtime Database + Firestore + Cloud Functions for API layer + Firebase Auth สำหรับ customer identity</div>
+      <div class="tech-chips"><span class="tech-chip">Firestore</span><span class="tech-chip">Cloud Functions</span><span class="tech-chip">Auth</span><span class="tech-chip">Hosting</span></div>
+    </div>
+    <div class="tech-card y">
+      <div class="tech-header"><div class="tech-layer">IoT SIMULATION</div><span class="badge yellow">Mock Data</span></div>
+      <div class="tech-name">AWS IoT Core</div>
+      <div class="tech-desc">Simulate shelf sensors ส่ง MQTT message ทุก 5 นาที เป็น stock level ต่อ SKU ต่อสาขา</div>
+      <div class="tech-chips"><span class="tech-chip">MQTT</span><span class="tech-chip">Python Script</span><span class="tech-chip">Rules Engine</span></div>
+    </div>
+    <div class="tech-card p">
+      <div class="tech-header"><div class="tech-layer">AI / ML</div><span class="badge purple">Forecasting</span></div>
+      <div class="tech-name">Python + Prophet</div>
+      <div class="tech-desc">Time-series demand forecasting รายสาขา + Collaborative filtering สำหรับ recommendation + Context fusion</div>
+      <div class="tech-chips"><span class="tech-chip">Prophet</span><span class="tech-chip">Pandas</span><span class="tech-chip">Scikit-learn</span><span class="tech-chip">FastAPI</span></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s7">
+  <div class="sec-label">06 / COMPETITIVE LANDSCAPE</div>
+  <div class="sec-title">Theen เทียบกับที่มีอยู่ในตลาด</div>
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>SOLUTION</th>
+        <th>Hyper-local AI</th>
+        <th>IoT Integration</th>
+        <th>Personalization</th>
+        <th>Demand Forecast</th>
+        <th>Physical Retail</th>
+        <th>Plug-in (No POS swap)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="theen-row">
+        <td>⚡ Theen</td>
+        <td><span class="check">✓</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>Zalora / Shopee AI</td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="partial">~</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td>Eagle Eye (SEA)</td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="partial">~</span></td>
+      </tr>
+      <tr>
+        <td>Basic Loyalty App</td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="partial">~</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="check">✓</span></td>
+      </tr>
+      <tr>
+        <td>ERP / WMS ทั่วไป</td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="partial">~</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="partial">~</span></td>
+        <td><span class="check">✓</span></td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="comp-note">Theen เป็นเพียง solution เดียวที่รวม hyper-local AI + IoT + personalization ไว้ใน platform เดียวสำหรับ physical retail ไทย</div>
+</div>
+
+
+<div class="slide" id="s8">
+  <div class="sec-label">07 / REVENUE MODEL</div>
+  <div class="sec-title">B2B SaaS + Performance-based</div>
+  <div class="rev-grid">
+    <div class="rev-tiers">
+      <div class="rev-tier">
+        <div class="tier-name"><span class="badge">STARTER</span></div>
+        <div class="tier-desc">Dashboard + stock forecast 7 วัน สำหรับ retailer ขนาดเล็ก</div>
+        <div class="tier-price">฿2,900<br><span style="font-size:.7rem;color:var(--muted)">/สาขา/เดือน</span></div>
+      </div>
+      <div class="rev-tier highlight">
+        <div class="tier-name"><span class="badge green">PRO</span></div>
+        <div class="tier-desc">AI recommendation + customer profiling + context engine ครบ</div>
+        <div class="tier-price">฿7,900<br><span style="font-size:.7rem;color:var(--muted)">/สาขา/เดือน</span></div>
+      </div>
+      <div class="rev-tier">
+        <div class="tier-name"><span class="badge purple">ENTERPRISE</span></div>
+        <div class="tier-desc">Custom model รายภาค + API access + dedicated support</div>
+        <div class="tier-price">Custom<br><span style="font-size:.7rem;color:var(--muted)">ต่อรองได้</span></div>
+      </div>
+    </div>
+    <div class="rev-right">
+      <div class="rev-point">
+        <div class="rp-icon">💡</div>
+        <h4>Price per Branch ไม่ใช่ per User</h4>
+        <p>Retailer ไทยคิดในแง่จำนวนสาขา model นี้เข้าใจง่าย คาดการณ์ต้นทุนได้ชัด</p>
+      </div>
+      <div class="rev-point">
+        <div class="rp-icon">📈</div>
+        <h4>Revenue Share จาก AI-driven Promo</h4>
+        <p>เก็บ % จากยอดขายที่เกิดจาก recommendation ของ Theen — aligned incentive กับ retailer</p>
+      </div>
+      <div class="rev-point">
+        <div class="rp-icon">🔗</div>
+        <h4>Data Insight Add-on</h4>
+        <p>ขาย anonymized local demand trend ให้ FMCG brands เพื่อวางแผน assortment ระดับภาค</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s9">
+  <div class="sec-label">08 / MARKET OPPORTUNITY</div>
+  <div class="sec-title">ทำไม Retail ไทยถึงพร้อมตอนนี้</div>
+  <div class="market-grid">
+    <div class="market-stats">
+      <div class="mstat">
+        <div class="mstat-val">5.4T</div>
+        <div>
+          <div class="mstat-label">บาท — มูลค่า Retail ไทย (2025)</div>
+          <div class="mstat-sub">CAGR 5.7% ถึง 7.1T บาท ในปี 2030 · Intellify 2025</div>
+        </div>
+      </div>
+      <div class="mstat">
+        <div class="mstat-val g">15,430</div>
+        <div>
+          <div class="mstat-label">สาขา 7-Eleven ทั่วไทย (พ.ค. 2025)</div>
+          <div class="mstat-sub">CP ALL รายงาน ณ 13 พ.ค. 2025 · CP ALL 2025</div>
+        </div>
+      </div>
+      <div class="mstat">
+        <div class="mstat-val y">92%</div>
+        <div>
+          <div class="mstat-label">ของคนไทยใช้ digital payments แล้ว</div>
+          <div class="mstat-sub">PromptPay 75M+ transactions/วัน · BOT 2025</div>
+        </div>
+      </div>
+    </div>
+    <div class="market-right">
+      <div class="mpoint">
+        <div class="mpoint-icon">🏆</div>
+        <div>
+          <h4>Convenience store โตเร็วสุดในไทย</h4>
+          <p>CAGR ~10% ปี 2025–2030 — สูงกว่าทุก format · Mordor Intelligence 2025</p>
+        </div>
+      </div>
+      <div class="mpoint">
+        <div class="mpoint-icon">📱</div>
+        <div>
+          <h4>Mobile banking accounts 165.3 ล้าน accounts (ก.ย. 2025)</h4>
+          <p>เพิ่มจาก 136M ในปี 2023 — mobile-first พร้อมแล้ว · BOT / Juspay 2025</p>
+        </div>
+      </div>
+      <div class="mpoint">
+        <div class="mpoint-icon">🌐</div>
+        <div>
+          <h4>Internet penetration 91.2%</h4>
+          <p>65.4 ล้านคนออนไลน์ — infrastructure พร้อมรองรับ real-time AI · DataReportal Jan 2025</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s10">
+  <div class="sec-label">09 / ROADMAP</div>
+  <div class="sec-title">จาก Prototype สู่ Production</div>
+  <div class="roadmap">
+    <div class="rphase ph1">
+      <div class="rphase-tag">PHASE 1 · HACKATHON 2026</div>
+      <h3>Proof of Concept</h3>
+      <ul>
+        <li>Flutter app + QR scan พร้อม demo</li>
+        <li>AI recommendation จาก mock data</li>
+        <li>IoT simulation 3 สาขา</li>
+        <li>Retailer dashboard (web)</li>
+        <li>Demand forecast 7 วัน</li>
+      </ul>
+      <div class="rphase-status"><div class="status-dot"></div> In Progress · 2026</div>
+    </div>
+    <div class="rphase ph2">
+      <div class="rphase-tag">PHASE 2 · PILOT Q3 2026</div>
+      <h3>Real-world Pilot</h3>
+      <ul>
+        <li>ติดตั้ง real IoT sensor 1 chain</li>
+        <li>เชื่อม POS data จริง</li>
+        <li>Train model จากข้อมูลจริง 90 วัน</li>
+        <li>A/B test recommendation quality</li>
+        <li>Measure stock reduction %</li>
+        <li>PDPA compliance audit & data anonymization</li>
+      </ul>
+      <div class="rphase-status"><div class="status-dot"></div> Q3 2026 Target</div>
+    </div>
+    <div class="rphase ph3">
+      <div class="rphase-tag">PHASE 3 · SCALE 2027+</div>
+      <h3>SEA Expansion</h3>
+      <ul>
+        <li>Multi-chain onboarding ในไทย</li>
+        <li>ขยายไป Vietnam + Indonesia</li>
+        <li>Regional model per จังหวัด/ประเทศ</li>
+        <li>Predictive procurement automation</li>
+        <li>API marketplace สำหรับ FMCG brands</li>
+      </ul>
+      <div class="rphase-status"><div class="status-dot"></div> 2027 Vision</div>
+    </div>
+  </div>
+</div>
+
+
+<div class="slide" id="s11">
+  <div class="orb orb1"></div>
+  <div class="closing-text">
+    <div class="l1">Know your locals.</div>
+    <div class="l2">Serve them better.</div>
+    <div class="l3">That's Theen.</div>
+  </div>
+  <div class="closing-footer">Theen · Intelligent Retail Ecosystem &nbsp;·&nbsp; Team Trinex &nbsp;·&nbsp; Hackathon 2026</div>
+</div>
+
+</div>
+
+<div class="nav">
+  <button id="prev" disabled>←</button>
+  <div class="dots" id="dots"></div>
+  <button id="next">→</button>
+</div>
+
+<script>
+  const total=11;let cur=0,trans=false;
+  const slides=document.querySelectorAll('.slide');
+  const dotsEl=document.getElementById('dots');
+  const prev=document.getElementById('prev');
+  const next=document.getElementById('next');
+  const num=document.getElementById('slideNum');
+  for(let i=0;i<total;i++){const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.addEventListener('click',()=>goTo(i));dotsEl.appendChild(d);}
+  function goTo(idx){if(idx===cur||trans)return;trans=true;const old=cur;slides[old].classList.add('out');slides[old].classList.remove('active');updateUI(idx);setTimeout(()=>{slides[old].classList.remove('out');cur=idx;slides[cur].classList.add('active');trans=false;},360);}
+  function updateUI(idx){const i=idx!==undefined?idx:cur;document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('active',j===i));prev.disabled=i===0;next.disabled=i===total-1;num.textContent=String(i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');}
+  prev.addEventListener('click',()=>cur>0&&goTo(cur-1));
+  next.addEventListener('click',()=>cur<total-1&&goTo(cur+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')goTo(Math.min(cur+1,total-1));if(e.key==='ArrowLeft'||e.key==='ArrowUp')goTo(Math.max(cur-1,0));});
+</script>
+</body>
+</html>
